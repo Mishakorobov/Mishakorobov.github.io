@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Оплата не выполнена — SpeedCam Pro</title>
+    <title>Оплата не выполнена — SpeedCamPro</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -54,7 +54,11 @@
     </style>
     <script>
         window.onload = function() {
-            const appUrl = "speedcam://payment/return?gateway=selfemployed_rf&status=fail";
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderId = urlParams.get('InvId') || urlParams.get('inv_id') || urlParams.get('id') || urlParams.get('order_id') || '';
+            const appUrl = "speedcam://payment/return?gateway=robokassa&status=fail&orderId=" + encodeURIComponent(orderId);
+            const returnBtn = document.getElementById('returnBtn');
+            if (returnBtn) returnBtn.href = appUrl;
             setTimeout(function() {
                 window.location.href = appUrl;
             }, 1000);
@@ -66,7 +70,7 @@
         <div class="icon">✕</div>
         <h2>Оплата не завершена</h2>
         <p>Операция была отменена или отклонена банком. Средства не списаны. Вы можете повторить попытку в приложении.</p>
-        <a class="btn" href="speedcam://payment/return?gateway=selfemployed_rf&status=fail">Вернуться в SpeedCam</a>
+        <a class="btn" id="returnBtn" href="speedcam://payment/return?gateway=robokassa&status=fail">Вернуться в SpeedCamPro</a>
     </div>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Оплата успешна — SpeedCam Pro</title>
+    <title>Оплата успешна — SpeedCamPro</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -61,8 +61,10 @@
         window.onload = function() {
             // Мгновенный возврат в мобильное приложение SpeedCam по deep link
             const urlParams = new URLSearchParams(window.location.search);
-            const orderId = urlParams.get('id') || urlParams.get('order_id') || '';
-            const appUrl = "speedcam://payment/return?gateway=selfemployed_rf&status=success&orderId=" + encodeURIComponent(orderId);
+            const orderId = urlParams.get('InvId') || urlParams.get('inv_id') || urlParams.get('id') || urlParams.get('order_id') || '';
+            const appUrl = "speedcam://payment/return?gateway=robokassa&status=success&orderId=" + encodeURIComponent(orderId);
+            const returnBtn = document.getElementById('returnBtn');
+            if (returnBtn) returnBtn.href = appUrl;
             
             // Пытаемся автоматически открыть приложение
             setTimeout(function() {
@@ -75,8 +77,8 @@
     <div class="card">
         <div class="icon">✓</div>
         <h2>Оплата успешно завершена!</h2>
-        <p>Благодарим за покупку! Лицензия SpeedCam Pro активирована. Происходит автоматический возврат в приложение...</p>
-        <a class="btn" id="returnBtn" href="speedcam://payment/return?gateway=selfemployed_rf&status=success">Вернуться в SpeedCam</a>
+        <p>Благодарим за покупку! Лицензия SpeedCamPro активирована. Происходит автоматический возврат в приложение...</p>
+        <a class="btn" id="returnBtn" href="speedcam://payment/return?gateway=robokassa&status=success">Вернуться в SpeedCamPro</a>
         <div class="small-note">Если приложение не открылось автоматически, нажмите кнопку выше.</div>
     </div>
 </body>

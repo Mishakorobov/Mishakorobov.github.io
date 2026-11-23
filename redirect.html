@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Обработка платежа — SpeedCam Pro</title>
+    <title>Обработка платежа — SpeedCamPro</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -58,14 +58,14 @@
     </style>
     <script>
         window.onload = function() {
-            // Анализ параметров ответа от «Самозанятые.рф» (?success&id=... или ?error&id=...)
+            // Анализ параметров ответа от Robokassa (?OutSum=...&InvId=...&SignatureValue=...)
             const search = window.location.search.toLowerCase();
             const urlParams = new URLSearchParams(window.location.search);
-            const orderId = urlParams.get('id') || urlParams.get('order_id') || '';
+            const orderId = urlParams.get('InvId') || urlParams.get('inv_id') || urlParams.get('id') || urlParams.get('order_id') || '';
             
-            // Проверка успешности: наличие 'success' либо отсутствие 'error' / 'fail'
+            // Проверка успешности: наличие 'success' или 'invid' либо отсутствие 'error' / 'fail'
             const isError = search.includes('error') || search.includes('fail') || search.includes('status=failed');
-            const isSuccess = !isError && (search.includes('success') || search.includes('status=success') || search.includes('id='));
+            const isSuccess = !isError && (search.includes('success') || search.includes('status=success') || search.includes('invid=') || search.includes('id='));
 
             const iconEl = document.getElementById('status-icon');
             const titleEl = document.getElementById('status-title');
@@ -76,9 +76,9 @@
                 iconEl.innerText = '✓';
                 iconEl.style.color = '#10b981';
                 titleEl.innerText = 'Оплата успешно завершена!';
-                descEl.innerText = 'Лицензия активирована. Происходит автоматический возврат в приложение SpeedCam...';
+                descEl.innerText = 'Лицензия активирована. Происходит автоматический возврат в приложение SpeedCamPro...';
                 
-                const targetUrl = "speedcam://payment/return?gateway=selfemployed_rf&status=success&orderId=" + encodeURIComponent(orderId);
+                const targetUrl = "speedcam://payment/return?gateway=robokassa&status=success&orderId=" + encodeURIComponent(orderId);
                 btnEl.href = targetUrl;
                 
                 setTimeout(function() {
@@ -91,7 +91,7 @@
                 descEl.innerText = 'Операция была отменена или отклонена банком. Возвращаемся в приложение...';
                 btnEl.style.background = '#334155';
                 
-                const targetUrl = "speedcam://payment/return?gateway=selfemployed_rf&status=fail&orderId=" + encodeURIComponent(orderId);
+                const targetUrl = "speedcam://payment/return?gateway=robokassa&status=fail&orderId=" + encodeURIComponent(orderId);
                 btnEl.href = targetUrl;
                 
                 setTimeout(function() {
@@ -106,7 +106,7 @@
         <div class="icon" id="status-icon">⏳</div>
         <h2 id="status-title">Проверка статуса оплаты...</h2>
         <p id="status-desc">Связываемся с банком для подтверждения операции...</p>
-        <a class="btn" id="return-btn" href="speedcam://payment/return?gateway=selfemployed_rf">Вернуться в SpeedCam</a>
+        <a class="btn" id="return-btn" href="speedcam://payment/return?gateway=robokassa">Вернуться в SpeedCamPro</a>
         <div class="small-note">Если приложение не открылось автоматически, нажмите кнопку выше.</div>
     </div>
 </body>

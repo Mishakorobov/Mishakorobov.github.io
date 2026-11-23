@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SpeedCam Pro — Умный радар-детектор и Дорожная навигация</title>
-    <meta name="description" content="Официальный сайт SpeedCam Pro: точный GPS радар-детектор с базой камер РФ и СНГ, голосовыми оповещениями, проекцией HUD, контролем Платона и АВГК. Тарифы, цены и описание покупок.">
+    <title>SpeedCamPro — Умный радар-детектор и Дорожная навигация</title>
+    <meta name="description" content="Официальный сайт SpeedCamPro: точный GPS радар-детектор с базой камер РФ и СНГ, голосовыми оповещениями, проекцией HUD, контролем Платона и АВГК. Тарифы, цены и описание покупок.">
     <script>
         (function() {
             var search = window.location.search.toLowerCase();
-            if (search.includes('success') || search.includes('error') || search.includes('fail') || search.includes('id=')) {
+            if (search.includes('success') || search.includes('error') || search.includes('fail') || search.includes('invid=') || search.includes('id=')) {
                 var urlParams = new URLSearchParams(window.location.search);
-                var orderId = urlParams.get('id') || urlParams.get('order_id') || '';
+                var orderId = urlParams.get('InvId') || urlParams.get('inv_id') || urlParams.get('id') || urlParams.get('order_id') || '';
                 var isError = search.includes('error') || search.includes('fail') || search.includes('status=failed');
                 var status = isError ? 'fail' : 'success';
-                var targetUrl = "speedcam://payment/return?gateway=selfemployed_rf&status=" + status + "&orderId=" + encodeURIComponent(orderId);
+                var targetUrl = "speedcam://payment/return?gateway=robokassa&status=" + status + "&orderId=" + encodeURIComponent(orderId);
                 window.location.href = targetUrl;
             }
         })();
@@ -448,6 +448,140 @@
             line-height: 1;
         }
 
+        /* B2B Fleet Calculator & Slot Management */
+        .fleet-section {
+            padding: 60px 0 70px;
+            border-top: 1px solid var(--border);
+        }
+        .fleet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+        .fleet-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+        }
+        .fleet-panel h3 {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .fleet-label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin: 14px 0 6px;
+            font-weight: 600;
+        }
+        .fleet-input {
+            width: 100%;
+            box-sizing: border-box;
+            background: #0b1120;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            color: #fff;
+            padding: 10px 12px;
+            font-size: 14px;
+            outline: none;
+        }
+        .fleet-input:focus {
+            border-color: var(--border-highlight);
+        }
+        .fleet-summary-box {
+            background: rgba(37, 99, 235, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin: 16px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .fleet-mode-tabs {
+            display: flex;
+            gap: 8px;
+            margin: 12px 0;
+        }
+        .fleet-tab-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .fleet-tab-btn.active {
+            background: #1e3a8a;
+            color: #fff;
+            border-color: #3b82f6;
+        }
+        .fleet-submit-btn {
+            width: 100%;
+            margin-top: 16px;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .fleet-submit-btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+        .fleet-status-msg {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+            display: none;
+        }
+        .fleet-status-msg.ok {
+            display: block;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #a7f3d0;
+        }
+        .fleet-status-msg.err {
+            display: block;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fecaca;
+        }
+        .fleet-slot-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: #0b1120;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            margin-top: 8px;
+            gap: 10px;
+            font-size: 13px;
+        }
+        .fleet-release-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #ef4444;
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
         /* Legal Box & Links */
         .legal-box {
             background: #0b1120;
@@ -561,7 +695,7 @@
             <div class="nav">
                 <a href="#" class="logo-box">
                     <span class="logo-badge">PRO</span>
-                    SpeedCam
+                    SpeedCamPro
                 </a>
                 <div class="nav-links">
                     <a href="#features" class="nav-link">Возможности</a>
@@ -580,7 +714,7 @@
 
         <!-- Hero Section -->
         <section class="hero">
-            <div class="hero-badge">Версия 1.1.0 • Обновление 2026</div>
+            <div class="hero-badge">Версия 1.4.0 • Обновление 2026</div>
             <h1>Умный радар-детектор и дорожная навигация</h1>
             <p>Предупреждения в реальном времени о стационарных и мобильных камерах фиксации, полосах ОТ, контроле разметки, зонах средней скорости, засадах ДПС, рамках «Платон» и постах АВГК по всей России и СНГ.</p>
             <div class="hero-cta-group">
@@ -594,13 +728,13 @@
         <section class="features" id="features">
             <div class="feature-card">
                 <span class="feature-icon">📡</span>
-                <h3>Точные базы камер</h3>
-                <p>Ежедневные автоматические обновления базы более чем 60&nbsp;000 дорожных камер, засад, муляжей, контроля разметки и полос общественного транспорта.</p>
+                <h3>Точные базы камер + Нейрокамеры</h3>
+                <p>Ежедневные обновления базы более чем 78&nbsp;000 дорожных камер РФ и РБ (и свыше 150&nbsp;000 по СНГ, Европе и Азии): скорость, светофор, полоса ОТ, разметка, ремень безопасности, телефон и ОСАГО.</p>
             </div>
             <div class="feature-card">
                 <span class="feature-icon">🗣️</span>
-                <h3>Голосовые пакеты и TTS</h3>
-                <p>Встроенный синтезатор речи с регулировкой скорости (1.0x, 1.2x, 1.4x) и 5 бесплатных студийных голосовых пакетов дикторов (Елена, Оксана, Дмитрий, Ретро, Alex).</p>
+                <h3>Живые голосовые пакеты и TTS</h3>
+                <p>Плавное штурманское произношение без долгих пауз (подробный и короткий режимы), регулировка темпа и 5 студийных голосовых пакетов (Елена, Оксана, Дмитрий, Ретро, Alex).</p>
             </div>
             <div class="feature-card">
                 <span class="feature-icon">🚛</span>
@@ -614,8 +748,8 @@
             </div>
             <div class="feature-card">
                 <span class="feature-icon">🛡️</span>
-                <h3>100% Оффлайн-работа</h3>
-                <p>Спутниковая навигация GPS/ГЛОНАСС по встроенной локальной базе данных SQLite. Приложение предупреждает о камерах даже при полном отсутствии интернета в глуши.</p>
+                <h3>100% Офлайн, 0 трекеров, 152-ФЗ</h3>
+                <p>Все расчёты и базы работают локально на устройстве даже без сети. Нулевое количество рекламных трекеров, контроль подписи APK (SHA-256) и проверка чистоты сборок.</p>
             </div>
             <div class="feature-card">
                 <span class="feature-icon">👥</span>
@@ -689,6 +823,84 @@
                     </div>
                     <a href="#purchases" class="card-action-btn primary">Купить навсегда в приложении</a>
                 </div>
+
+                <!-- Plan 4: Fleet / B2B -->
+                <div class="price-card">
+                    <div class="card-badge green">Для автопарков</div>
+                    <div>
+                        <h3>Автопарк (от 2 машин)</h3>
+                        <p class="price-subtitle">Единый ключ на 2–100+ машин без привязки к Google-аккаунту водителя</p>
+                        <div class="price-value">от 384 ₽ <span>/ ТС в год (до −35%)</span></div>
+                        <ul class="price-features">
+                            <li><strong>2–4 машины: −15%</strong> (502 ₽ / ТС)</li>
+                            <li><strong>5–19 машин: −25%</strong> (443 ₽ / ТС)</li>
+                            <li><strong>20+ машин: −35%</strong> (384 ₽ / ТС)</li>
+                            <li>Мастер-ключ <code>FLEET-XXXX-XXXX</code></li>
+                            <li>Оплата СБП/картой или <strong>по счёту (ИНН)</strong></li>
+                            <li>Освобождение слота при смене устройства</li>
+                        </ul>
+                    </div>
+                    <a href="#fleet" class="card-action-btn outline">Рассчитать и заказать</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- B2B Fleet Ordering & Slot Management -->
+        <section class="fleet-section" id="fleet">
+            <div class="section-header">
+                <div class="section-badge">B2B и коммерческий транспорт</div>
+                <h2 class="section-title">Пакет «Автопарк» (от 2 машин)</h2>
+                <p class="section-subtitle">Оформите общий ключ лицензии для водителей и ШГУ без личных аккаунтов Google. Перенос лицензии при замене смартфона или планшета — в один клик.</p>
+            </div>
+
+            <div class="fleet-grid">
+                <div class="fleet-panel">
+                    <h3>🧮 Калькулятор и заказ ключа</h3>
+                    <label class="fleet-label" for="fleetVehiclesSlider">Количество машин (ТС): <strong id="fleetVehiclesLabel" style="color:#60a5fa;">5</strong></label>
+                    <input type="range" id="fleetVehiclesSlider" min="2" max="100" value="5" style="width:100%; accent-color:#3b82f6;">
+                    <input type="number" id="fleetVehiclesInput" class="fleet-input" min="2" max="500" value="5" style="margin-top:8px;" placeholder="От 2 до 500">
+
+                    <div class="fleet-summary-box">
+                        <div>
+                            <div style="font-size:12px; color:#94a3b8;">Скидка автопарка: <strong id="fleetDiscountText" style="color:#10b981;">25%</strong></div>
+                            <div style="font-size:14px; color:#cbd5e1;"><span id="fleetUnitPrice">443</span> ₽ / ТС в год</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:11px; color:#94a3b8;">ИТОГО</div>
+                            <div style="font-size:24px; font-weight:800; color:#fff;"><span id="fleetTotalPrice">2 215</span> ₽</div>
+                        </div>
+                    </div>
+
+                    <div class="fleet-mode-tabs">
+                        <button type="button" class="fleet-tab-btn active" id="tabOnlineBtn" onclick="setFleetPaymentMode('ONLINE')">💳 Онлайн (СБП / Карта)</button>
+                        <button type="button" class="fleet-tab-btn" id="tabInvoiceBtn" onclick="setFleetPaymentMode('INVOICE')">📄 Счёт по ИНН</button>
+                    </div>
+
+                    <label class="fleet-label" for="fleetEmailInput">E-mail для доставки мастер-ключа / счёта *</label>
+                    <input type="email" id="fleetEmailInput" class="fleet-input" placeholder="logist@company.ru">
+
+                    <div id="fleetInvoiceFields" style="display:none;">
+                        <label class="fleet-label" for="fleetCompanyInput">Наименование компании или ИП *</label>
+                        <input type="text" id="fleetCompanyInput" class="fleet-input" placeholder='ООО «ГрузТранс» или ИП Иванов И.И.'>
+                        <label class="fleet-label" for="fleetInnInput">ИНН организации / ИП (10 или 12 цифр) *</label>
+                        <input type="text" id="fleetInnInput" class="fleet-input" maxlength="12" placeholder="7701234567">
+                    </div>
+
+                    <button type="button" class="fleet-submit-btn" id="fleetOrderSubmitBtn" onclick="submitFleetOrder()">Оформить заказ</button>
+                    <div id="fleetOrderResult" class="fleet-status-msg"></div>
+                </div>
+
+                <div class="fleet-panel">
+                    <h3>🔑 Управление слотами автопарка</h3>
+                    <p style="font-size:13.5px; color:var(--text-muted); line-height:1.5;">Если у водителя сменился смартфон или магнитола ШГУ, освободите старое устройство, чтобы активировать ключ <code>FLEET-XXXX-XXXX</code> на новом.</p>
+
+                    <label class="fleet-label" for="fleetLookupCode">Мастер-ключ автопарка</label>
+                    <input type="text" id="fleetLookupCode" class="fleet-input" placeholder="FLEET-XXXX-XXXX" style="text-transform:uppercase;">
+                    <button type="button" class="fleet-submit-btn" style="background:#1e293b; border:1px solid #334155;" onclick="lookupFleetStatus()">Проверить занятые слоты</button>
+
+                    <div id="fleetStatusResult" class="fleet-status-msg"></div>
+                    <div id="fleetSlotsList" style="margin-top:12px;"></div>
+                </div>
             </div>
         </section>
 
@@ -754,7 +966,7 @@
             <p><strong>Лицензиар (Разработчик):</strong> Коробов Михаил Дмитриевич (Самозанятый гражданин РФ, плательщик налога на профессиональный доход по 422-ФЗ, освобождён от ККТ по п. 2.2 ст. 2 54-ФЗ).</p>
             <p><strong>ИНН:</strong> 041104590418</p>
             <p><strong>Служба клиентской поддержки:</strong> <a href="mailto:michaeldkorobov@yandex.ru" style="color:#60a5fa; text-decoration:none;">michaeldkorobov@yandex.ru</a> (время ответа до 24 часов в рабочие дни).</p>
-            <p><strong>Назначение программы:</strong> Приложение SpeedCam Pro носит исключительно справочно-информационный характер, призвано повышать безопасность дорожного движения и не освобождает водителя от обязанности неукоснительного соблюдения Правил дорожного движения РФ (ПДД РФ) и требований дорожных знаков.</p>
+            <p><strong>Назначение программы:</strong> Приложение SpeedCamPro носит исключительно справочно-информационный характер, призвано повышать безопасность дорожного движения и не освобождает водителя от обязанности неукоснительного соблюдения Правил дорожного движения РФ (ПДД РФ) и требований дорожных знаков.</p>
 
             <div class="legal-links-row">
                 <a href="terms.html" class="btn-offer-main">📄 Оферта и пользовательское соглашение</a>
@@ -768,8 +980,160 @@
                 <a href="terms.html">Оферта и пользовательское соглашение</a>
                 <a href="privacy.html">Политика конфиденциальности</a>
             </div>
-            <p>© 2026 SpeedCam Pro. Все права защищены. Разработано в соответствии с законодательством Российской Федерации.</p>
+            <p>© 2026 SpeedCamPro. Все права защищены. Разработано в соответствии с законодательством Российской Федерации.</p>
         </footer>
     </div>
+    <script>
+        (function() {
+            var API_BASE = 'https://speedcam-crowdsource-relay.speedcam.workers.dev';
+            var fleetPaymentMode = 'ONLINE';
+
+            function calcFleetPricing(count) {
+                var c = Math.max(2, Math.min(500, Math.floor(Number(count) || 2)));
+                var discountPct = c >= 20 ? 35 : c >= 5 ? 25 : 15;
+                var unit = Math.round(590 * (100 - discountPct) / 100);
+                return { count: c, discountPct: discountPct, unit: unit, total: unit * c };
+            }
+
+            function renderFleetCalc(val) {
+                var p = calcFleetPricing(val);
+                document.getElementById('fleetVehiclesLabel').textContent = p.count;
+                document.getElementById('fleetDiscountText').textContent = p.discountPct + '%';
+                document.getElementById('fleetUnitPrice').textContent = p.unit;
+                document.getElementById('fleetTotalPrice').textContent = p.total.toLocaleString('ru-RU');
+            }
+
+            var slider = document.getElementById('fleetVehiclesSlider');
+            var numInput = document.getElementById('fleetVehiclesInput');
+            if (slider && numInput) {
+                slider.addEventListener('input', function() {
+                    numInput.value = slider.value;
+                    renderFleetCalc(slider.value);
+                });
+                numInput.addEventListener('input', function() {
+                    var v = Math.max(2, Math.min(500, Number(numInput.value) || 2));
+                    slider.value = Math.min(100, v);
+                    renderFleetCalc(v);
+                });
+                renderFleetCalc(5);
+            }
+
+            window.setFleetPaymentMode = function(mode) {
+                fleetPaymentMode = mode;
+                document.getElementById('tabOnlineBtn').classList.toggle('active', mode === 'ONLINE');
+                document.getElementById('tabInvoiceBtn').classList.toggle('active', mode === 'INVOICE');
+                document.getElementById('fleetInvoiceFields').style.display = mode === 'INVOICE' ? 'block' : 'none';
+                document.getElementById('fleetOrderSubmitBtn').textContent =
+                    mode === 'INVOICE' ? 'Выставить счёт на почту' : 'Перейти к оплате (СБП / Карта)';
+            };
+
+            function showMsg(elId, text, isErr) {
+                var el = document.getElementById(elId);
+                el.className = 'fleet-status-msg ' + (isErr ? 'err' : 'ok');
+                el.innerHTML = text;
+            }
+
+            window.submitFleetOrder = async function() {
+                var btn = document.getElementById('fleetOrderSubmitBtn');
+                var vehicles = Number(document.getElementById('fleetVehiclesInput').value || 5);
+                var email = (document.getElementById('fleetEmailInput').value || '').trim();
+                var company = (document.getElementById('fleetCompanyInput').value || '').trim();
+                var inn = (document.getElementById('fleetInnInput').value || '').trim();
+                if (!email) {
+                    showMsg('fleetOrderResult', 'Укажите E-mail для получения ключа/счёта.', true);
+                    return;
+                }
+                btn.disabled = true;
+                try {
+                    var resp = await fetch(API_BASE + '/api/fleet/create-order', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            vehicles_count: vehicles,
+                            payment_method: fleetPaymentMode,
+                            contact_email: email,
+                            company_name: company,
+                            inn: inn
+                        })
+                    });
+                    var data = await resp.json();
+                    if (!resp.ok) {
+                        showMsg('fleetOrderResult', data.error || ('Ошибка HTTP ' + resp.status), true);
+                        return;
+                    }
+                    document.getElementById('fleetLookupCode').value = data.master_code || '';
+                    if (data.checkout_url) {
+                        showMsg(
+                            'fleetOrderResult',
+                            'Заказ <strong>' + data.order_id + '</strong> создан. Ключ <code>' + data.master_code +
+                            '</code> активируется сразу после оплаты. <br><a href="' + data.checkout_url +
+                            '" target="_blank" style="color:#93c5fd; font-weight:700;">Открыть форму оплаты &rarr;</a>',
+                            false
+                        );
+                        window.open(data.checkout_url, '_blank');
+                    } else {
+                        showMsg(
+                            'fleetOrderResult',
+                            (data.message || 'Счёт сформирован.') + '<br>Зарезервированный ключ: <code>' + data.master_code + '</code>',
+                            false
+                        );
+                    }
+                } catch (e) {
+                    showMsg('fleetOrderResult', 'Ошибка сети: ' + e.message, true);
+                } finally {
+                    btn.disabled = false;
+                }
+            };
+
+            window.lookupFleetStatus = async function() {
+                var code = (document.getElementById('fleetLookupCode').value || '').trim().toUpperCase();
+                var listEl = document.getElementById('fleetSlotsList');
+                listEl.innerHTML = '';
+                if (!code) {
+                    showMsg('fleetStatusResult', 'Введите код формата FLEET-XXXX-XXXX.', true);
+                    return;
+                }
+                try {
+                    var resp = await fetch(API_BASE + '/api/fleet/status?code=' + encodeURIComponent(code));
+                    var data = await resp.json();
+                    if (!resp.ok) {
+                        showMsg('fleetStatusResult', data.error || ('Ошибка HTTP ' + resp.status), true);
+                        return;
+                    }
+                    showMsg(
+                        'fleetStatusResult',
+                        'Статус: <strong>' + data.status + '</strong> • Занято мест: <strong>' +
+                        data.seats_used_count + ' из ' + data.seats_total + '</strong>',
+                        false
+                    );
+                    (data.seats || []).forEach(function(seat) {
+                        var row = document.createElement('div');
+                        row.className = 'fleet-slot-row';
+                        row.innerHTML =
+                            '<div><strong style="color:#fff;">' + (seat.label || 'ТС') + '</strong><br>' +
+                            '<span style="color:#94a3b8; font-size:12px;">' + seat.device_short + '</span></div>';
+                        var relBtn = document.createElement('button');
+                        relBtn.type = 'button';
+                        relBtn.className = 'fleet-release-btn';
+                        relBtn.textContent = 'Освободить слот';
+                        relBtn.onclick = async function() {
+                            relBtn.disabled = true;
+                            var r2 = await fetch(API_BASE + '/api/fleet/release-slot', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ master_code: code, device_id_hash: seat.device_id_hash })
+                            });
+                            if (r2.ok) window.lookupFleetStatus();
+                            else relBtn.disabled = false;
+                        };
+                        row.appendChild(relBtn);
+                        listEl.appendChild(row);
+                    });
+                } catch (e) {
+                    showMsg('fleetStatusResult', 'Ошибка сети: ' + e.message, true);
+                }
+            };
+        })();
+    </script>
 </body>
 </html>

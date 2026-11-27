@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Оплата успешна — SpeedCamPro</title>
+    <title>Оплата успешна — SpeedCam Pro</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -58,15 +58,62 @@
         }
     </style>
     <script>
-        window.onload = function() {
-            // Мгновенный возврат в мобильное приложение SpeedCam по deep link
+        window.onload = async function() {
             const urlParams = new URLSearchParams(window.location.search);
             const orderId = urlParams.get('InvId') || urlParams.get('inv_id') || urlParams.get('id') || urlParams.get('order_id') || '';
-            const appUrl = "speedcam://payment/return?gateway=robokassa&status=success&orderId=" + encodeURIComponent(orderId);
+            let fleetCode = (urlParams.get('shp_fleet_code') || urlParams.get('fleet_code') || '').trim().toUpperCase();
+            const plan = (urlParams.get('shp_plan') || urlParams.get('plan') || '').trim().toUpperCase();
+            const titleEl = document.getElementById('successTitle');
+            const descEl = document.getElementById('successDesc');
             const returnBtn = document.getElementById('returnBtn');
+            const noteEl = document.getElementById('successNote');
+
+            let fleetStatus = null;
+            if (!fleetCode && orderId) {
+                try {
+                    const resp = await fetch('https://api.speedcampro.ru/api/fleet/status?inv_id=' + encodeURIComponent(orderId));
+                    if (resp.ok) {
+                        fleetStatus = await resp.json();
+                        if (fleetStatus && fleetStatus.master_code) {
+                            fleetCode = String(fleetStatus.master_code).trim().toUpperCase();
+                        }
+                    }
+                } catch (_) {}
+            } else if (fleetCode) {
+                try {
+                    const resp = await fetch('https://api.speedcampro.ru/api/fleet/status?code=' + encodeURIComponent(fleetCode));
+                    if (resp.ok) fleetStatus = await resp.json();
+                } catch (_) {}
+            }
+
+            if (fleetCode || plan === 'FLEET') {
+                if (titleEl) titleEl.textContent = 'Пакет «Автопарк» оплачен!';
+                if (descEl) {
+                    const planText = fleetStatus && fleetStatus.plan_type === 'LIFETIME' ? ', навсегда' : fleetStatus ? ', 1 год' : '';
+                    const statusLabel = fleetStatus && fleetStatus.status === 'ACTIVE'
+                        ? 'Статус: <strong>активирован</strong> (' + fleetStatus.seats_total + ' ТС' + planText + ').'
+                        : 'Активация ключа завершится в течение нескольких секунд.';
+                    descEl.innerHTML =
+                        'Благодарим за оплату через Robokassa! Электронный чек ФНС (422-ФЗ) и ключ отправлены на указанный E-mail.<br><br>' +
+                        (fleetCode ? 'Мастер-ключ автопарка: <strong style="color:#fff; font-size:18px; letter-spacing:0.5px;">' + fleetCode + '</strong><br>' : '') +
+                        statusLabel;
+                }
+                const webReturnUrl = fleetCode
+                    ? 'index.html?fleet_code=' + encodeURIComponent(fleetCode) + '#fleet'
+                    : 'index.html#fleet';
+                if (returnBtn) {
+                    returnBtn.href = webReturnUrl;
+                    returnBtn.textContent = 'Перейти к управлению слотами';
+                }
+                if (noteEl) {
+                    noteEl.textContent = 'Скопируйте мастер-ключ и введите его в приложении SpeedCam Pro -> Тарифы -> «Есть промокод / ключ автопарка».';
+                }
+                return;
+            }
+
+            const appUrl = "speedcam://payment/return?gateway=robokassa&status=success&orderId=" + encodeURIComponent(orderId);
             if (returnBtn) returnBtn.href = appUrl;
-            
-            // Пытаемся автоматически открыть приложение
+
             setTimeout(function() {
                 window.location.href = appUrl;
             }, 500);
@@ -76,10 +123,10 @@
 <body>
     <div class="card">
         <div class="icon">✓</div>
-        <h2>Оплата успешно завершена!</h2>
-        <p>Благодарим за покупку! Лицензия SpeedCamPro активирована. Происходит автоматический возврат в приложение...</p>
-        <a class="btn" id="returnBtn" href="speedcam://payment/return?gateway=robokassa&status=success">Вернуться в SpeedCamPro</a>
-        <div class="small-note">Если приложение не открылось автоматически, нажмите кнопку выше.</div>
+        <h2 id="successTitle">Оплата успешно завершена!</h2>
+        <p id="successDesc">Благодарим за покупку! Лицензия SpeedCam Pro активирована. Происходит автоматический возврат в приложение...</p>
+        <a class="btn" id="returnBtn" href="speedcam://payment/return?gateway=robokassa&status=success">Вернуться в SpeedCam Pro</a>
+        <div class="small-note" id="successNote">Если приложение не открылось автоматически, нажмите кнопку выше.</div>
     </div>
 </body>
 </html>

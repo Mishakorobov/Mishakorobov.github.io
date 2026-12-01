@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Оплата успешна — SpeedCam Pro</title>
+    <link rel="stylesheet" href="fleet-agent.css">
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -57,57 +58,59 @@
             margin-top: 20px;
         }
     </style>
+    <script src="fleet-agent.js"></script>
     <script>
         window.onload = async function() {
             const urlParams = new URLSearchParams(window.location.search);
             const orderId = urlParams.get('InvId') || urlParams.get('inv_id') || urlParams.get('id') || urlParams.get('order_id') || '';
             let fleetCode = (urlParams.get('shp_fleet_code') || urlParams.get('fleet_code') || '').trim().toUpperCase();
             const plan = (urlParams.get('shp_plan') || urlParams.get('plan') || '').trim().toUpperCase();
+            const isLocalHost = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+            const apiBase = isLocalHost ? window.location.origin : 'https://api.speedcampro.ru';
+
             const titleEl = document.getElementById('successTitle');
             const descEl = document.getElementById('successDesc');
             const returnBtn = document.getElementById('returnBtn');
             const noteEl = document.getElementById('successNote');
+            const fleetUi = document.getElementById('scFleetUi');
 
-            let fleetStatus = null;
-            if (!fleetCode && orderId) {
+            let isFleetFlow = Boolean(fleetCode || plan === 'FLEET');
+            if (!isFleetFlow && orderId) {
                 try {
-                    const resp = await fetch('https://api.speedcampro.ru/api/fleet/status?inv_id=' + encodeURIComponent(orderId));
+                    const resp = await fetch(apiBase + '/api/fleet/status?inv_id=' + encodeURIComponent(orderId));
                     if (resp.ok) {
-                        fleetStatus = await resp.json();
-                        if (fleetStatus && fleetStatus.master_code) {
-                            fleetCode = String(fleetStatus.master_code).trim().toUpperCase();
+                        const probe = await resp.json();
+                        if (probe && probe.master_code) {
+                            fleetCode = String(probe.master_code).trim().toUpperCase();
+                            isFleetFlow = true;
                         }
                     }
                 } catch (_) {}
-            } else if (fleetCode) {
-                try {
-                    const resp = await fetch('https://api.speedcampro.ru/api/fleet/status?code=' + encodeURIComponent(fleetCode));
-                    if (resp.ok) fleetStatus = await resp.json();
-                } catch (_) {}
             }
 
-            if (fleetCode || plan === 'FLEET') {
+            if (isFleetFlow) {
                 if (titleEl) titleEl.textContent = 'Пакет «Автопарк» оплачен!';
                 if (descEl) {
-                    const planText = fleetStatus && fleetStatus.plan_type === 'LIFETIME' ? ', навсегда' : fleetStatus ? ', 1 год' : '';
-                    const statusLabel = fleetStatus && fleetStatus.status === 'ACTIVE'
-                        ? 'Статус: <strong>активирован</strong> (' + fleetStatus.seats_total + ' ТС' + planText + ').'
-                        : 'Активация ключа завершится в течение нескольких секунд.';
-                    descEl.innerHTML =
-                        'Благодарим за оплату через Robokassa! Электронный чек ФНС (422-ФЗ) и ключ отправлены на указанный E-mail.<br><br>' +
-                        (fleetCode ? 'Мастер-ключ автопарка: <strong style="color:#fff; font-size:18px; letter-spacing:0.5px;">' + fleetCode + '</strong><br>' : '') +
-                        statusLabel;
+                    descEl.classList.add('sc-fleet-desc-fixed');
+                    descEl.textContent = 'Поэтапно подтверждаем платёж Robokassa и подготавливаем лицензию...';
                 }
-                const webReturnUrl = fleetCode
-                    ? 'index.html?fleet_code=' + encodeURIComponent(fleetCode) + '#fleet'
-                    : 'index.html#fleet';
+                if (fleetUi) fleetUi.style.display = 'block';
                 if (returnBtn) {
-                    returnBtn.href = webReturnUrl;
+                    returnBtn.classList.add('sc-fleet-reveal', 'sc-slot-hidden');
                     returnBtn.textContent = 'Перейти к управлению слотами';
                 }
                 if (noteEl) {
+                    noteEl.classList.add('sc-fleet-reveal', 'sc-slot-hidden');
                     noteEl.textContent = 'Скопируйте мастер-ключ и введите его в приложении SpeedCam Pro -> Тарифы -> «Есть промокод / ключ автопарка».';
                 }
+
+                window._scSuccessAgent = window.SpeedCamFleetAgent
+                    ? window.SpeedCamFleetAgent.initSuccessPage({
+                        apiBase: apiBase,
+                        orderId: orderId,
+                        fleetCode: fleetCode
+                    })
+                    : null;
                 return;
             }
 
@@ -125,6 +128,41 @@
         <div class="icon">✓</div>
         <h2 id="successTitle">Оплата успешно завершена!</h2>
         <p id="successDesc">Благодарим за покупку! Лицензия SpeedCam Pro активирована. Происходит автоматический возврат в приложение...</p>
+
+        <div id="scFleetUi" style="display:none;">
+            <div class="sc-agent-bar">
+                <div class="sc-agent-pill">
+                    <span class="sc-agent-dot"></span>
+                    <span id="scAgentLabel">Радар-агент: активация мастер-ключа</span>
+                </div>
+                <button type="button" class="sc-sound-toggle" id="scSuccessSoundBtn" onclick="window._scSuccessAgent && window._scSuccessAgent.toggleSound()" aria-pressed="true">🔊 Звук вкл</button>
+            </div>
+
+            <div class="sc-success-pipeline">
+                <div class="sc-step-row sc-step-hidden" id="scStepPayment" data-step="1">
+                    <span class="sc-step-indicator">1</span>
+                    <span>Оплата принята в Robokassa</span>
+                </div>
+                <div class="sc-step-row sc-step-hidden" id="scStepKey" data-step="2">
+                    <span class="sc-step-indicator">2</span>
+                    <span>Проверка и выпуск мастер-ключа</span>
+                </div>
+                <div class="sc-step-row sc-step-hidden" id="scStepActive" data-step="3">
+                    <span class="sc-step-indicator">3</span>
+                    <span>Лицензия автопарка активна</span>
+                </div>
+            </div>
+
+            <div class="sc-fleet-key-box sc-slot-hidden" id="scFleetKeyBox">
+                <div style="font-size:12px; color:#94a3b8;">
+                    Мастер-ключ автопарка • <strong id="scFleetPlanBadge" style="color:#a7f3d0;">—</strong> •
+                    Мест: <strong id="scFleetSeatsOdo" style="color:#fff;">0</strong> <strong>ТС</strong>
+                </div>
+                <div class="sc-fleet-key-code" id="scFleetKeyText">•••••-••••-••••</div>
+                <button type="button" class="sc-copy-key-btn" onclick="window._scSuccessAgent && window._scSuccessAgent.copyKey(this)">📋 Скопировать ключ</button>
+            </div>
+        </div>
+
         <a class="btn" id="returnBtn" href="speedcam://payment/return?gateway=robokassa&status=success">Вернуться в SpeedCam Pro</a>
         <div class="small-note" id="successNote">Если приложение не открылось автоматически, нажмите кнопку выше.</div>
     </div>

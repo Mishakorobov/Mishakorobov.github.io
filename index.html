@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SpeedCam Pro — Умный радар-детектор и Дорожная навигация</title>
     <meta name="description" content="Официальный сайт SpeedCam Pro: точный GPS радар-детектор с базой камер РФ и СНГ, голосовыми оповещениями, проекцией HUD, контролем Платона и АВГК. Тарифы, цены и описание покупок.">
+    <link rel="stylesheet" href="fleet-agent.css">
     <script>
         (function() {
             var search = window.location.search.toLowerCase();
@@ -845,6 +846,14 @@
                 <p class="section-subtitle">Оформите общий мастер-ключ для водителей и ШГУ без личных аккаунтов Google, без ввода ФИО и ИНН. Оплата онлайн через Robokassa (СБП, карты МИР/Visa/Mastercard, SberPay) с мгновенной выдачей ключа и чеком ФНС (422-ФЗ).</p>
             </div>
 
+            <div class="sc-agent-bar" id="scFleetAgentBar">
+                <div class="sc-agent-pill">
+                    <span class="sc-agent-dot"></span>
+                    <span id="scAgentLabel">Радар-агент автопарка: готов проверить заказ и слоты</span>
+                </div>
+                <button type="button" class="sc-sound-toggle" id="scFleetSoundBtn" onclick="window.toggleFleetAgentSound && window.toggleFleetAgentSound()" aria-pressed="true">🔊 Звук вкл</button>
+            </div>
+
             <div class="fleet-grid">
                 <div class="fleet-panel">
                     <h3>🧮 Калькулятор и онлайн-заказ ключа</h3>
@@ -976,9 +985,15 @@
             <p>© 2026 SpeedCam Pro. Все права защищены. Разработано в соответствии с законодательством Российской Федерации.</p>
         </footer>
     </div>
+    <script src="fleet-agent.js"></script>
     <script>
         (function() {
-            var API_BASE = 'https://api.speedcampro.ru';
+            var isLocalHost = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+            var API_BASE = isLocalHost ? window.location.origin : 'https://api.speedcampro.ru';
+            var fleetAgent = window.SpeedCamFleetAgent ? window.SpeedCamFleetAgent.initOrderPage(API_BASE) : null;
+            window.toggleFleetAgentSound = function() {
+                if (fleetAgent) fleetAgent.toggleSound();
+            };
             var fleetPlanType = 'ANNUAL';
 
             function calcFleetPricing(count) {
@@ -1049,14 +1064,17 @@
             window.submitFleetOrder = async function() {
                 var btn = document.getElementById('fleetOrderSubmitBtn');
                 var vehicles = Number(document.getElementById('fleetVehiclesInput').value || 5);
-                var email = (document.getElementById('fleetEmailInput').value || '').trim();
+                var emailEl = document.getElementById('fleetEmailInput');
+                var email = (emailEl.value || '').trim();
                 var consent = document.getElementById('fleetEmailConsent');
                 if (!email) {
                     showMsg('fleetOrderResult', 'Укажите E-mail для чека ФНС и доставки мастер-ключа.', true);
+                    if (fleetAgent) fleetAgent.highlightValidationError(emailEl, 'Укажите E-mail для чека ФНС');
                     return;
                 }
                 if (consent && !consent.checked) {
                     showMsg('fleetOrderResult', 'Подтвердите согласие на обработку E-mail по 152-ФЗ.', true);
+                    if (fleetAgent) fleetAgent.highlightValidationError(consent.parentElement || consent, 'Отметьте согласие 152-ФЗ');
                     return;
                 }
                 btn.disabled = true;
@@ -1075,6 +1093,7 @@
                     var data = await resp.json();
                     if (!resp.ok) {
                         showMsg('fleetOrderResult', data.error || ('Ошибка HTTP ' + resp.status), true);
+                        if (fleetAgent) fleetAgent.highlightValidationError(btn, 'Ошибка создания заказа');
                         return;
                     }
                     document.getElementById('fleetLookupCode').value = data.master_code || '';
@@ -1089,9 +1108,17 @@
                             '</div>',
                             false
                         );
-                        window.open(data.checkout_url, '_blank');
+                        if (fleetAgent) {
+                            fleetAgent.onOrderCreated(data, document.getElementById('fleetOrderResult'), function() {
+                                window.lookupFleetStatus();
+                            });
+                        }
+                        if (!isLocalHost) {
+                            window.open(data.checkout_url, '_blank');
+                        }
                     } else {
                         showMsg('fleetOrderResult', data.error || 'Не удалось получить ссылку на оплату Robokassa.', true);
+                        if (fleetAgent) fleetAgent.highlightValidationError(btn, 'Нет ссылки Robokassa');
                     }
                 } catch (e) {
                     showMsg('fleetOrderResult', 'Ошибка сети: ' + e.message, true);
@@ -1102,11 +1129,14 @@
             };
 
             window.lookupFleetStatus = async function() {
-                var code = (document.getElementById('fleetLookupCode').value || '').trim().toUpperCase();
+                var codeEl = document.getElementById('fleetLookupCode');
+                var code = (codeEl.value || '').trim().toUpperCase();
                 var listEl = document.getElementById('fleetSlotsList');
+                var statusBoxEl = document.getElementById('fleetStatusResult');
                 listEl.innerHTML = '';
                 if (!code) {
                     showMsg('fleetStatusResult', 'Введите код формата FLEET-XXXX-XXXX.', true);
+                    if (fleetAgent) fleetAgent.onLookupStatus(codeEl, null, 'Введите код FLEET-XXXX-XXXX');
                     return;
                 }
                 try {
@@ -1114,6 +1144,7 @@
                     var data = await resp.json();
                     if (!resp.ok) {
                         showMsg('fleetStatusResult', data.error || ('Ошибка HTTP ' + resp.status), true);
+                        if (fleetAgent) fleetAgent.onLookupStatus(codeEl, null, data.error || 'Код не найден');
                         return;
                     }
                     var planLabel = data.plan_type === 'LIFETIME' ? 'Навсегда' : '1 год';
@@ -1123,6 +1154,7 @@
                         data.seats_used_count + ' из ' + data.seats_total + '</strong>',
                         false
                     );
+                    if (fleetAgent) fleetAgent.onLookupStatus(statusBoxEl, data, null);
                     (data.seats || []).forEach(function(seat) {
                         var row = document.createElement('div');
                         row.className = 'fleet-slot-row';

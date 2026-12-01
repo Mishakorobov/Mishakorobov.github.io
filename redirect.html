@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Обработка платежа — SpeedCamPro</title>
+    <title>Обработка платежа — SpeedCam Pro</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -76,7 +76,7 @@
                 iconEl.innerText = '✓';
                 iconEl.style.color = '#10b981';
                 titleEl.innerText = 'Оплата успешно завершена!';
-                descEl.innerText = 'Лицензия активирована. Происходит автоматический возврат в приложение SpeedCamPro...';
+                descEl.innerText = 'Лицензия активирована. Происходит автоматический возврат в приложение SpeedCam Pro...';
                 
                 const targetUrl = "speedcam://payment/return?gateway=robokassa&status=success&orderId=" + encodeURIComponent(orderId);
                 btnEl.href = targetUrl;
@@ -106,7 +106,7 @@
         <div class="icon" id="status-icon">⏳</div>
         <h2 id="status-title">Проверка статуса оплаты...</h2>
         <p id="status-desc">Связываемся с банком для подтверждения операции...</p>
-        <a class="btn" id="return-btn" href="speedcam://payment/return?gateway=robokassa">Вернуться в SpeedCamPro</a>
+        <a class="btn" id="return-btn" href="speedcam://payment/return?gateway=robokassa">Вернуться в SpeedCam Pro</a>
         <div class="small-note">Если приложение не открылось автоматически, нажмите кнопку выше.</div>
     </div>
 </body>

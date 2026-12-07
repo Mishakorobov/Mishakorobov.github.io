@@ -3,17 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SpeedCam Pro — Умный радар-детектор и Дорожная навигация</title>
-    <meta name="description" content="Официальный сайт SpeedCam Pro: точный GPS радар-детектор с базой камер РФ и СНГ, голосовыми оповещениями, проекцией HUD, контролем Платона и АВГК. Тарифы, цены и описание покупок.">
+    <title>SpeedCam Pro — Умный GPS радар-детектор и офлайн-навигация</title>
+    <meta name="description" content="Официальный сайт SpeedCam Pro: GPS радар-детектор и гибридная офлайн-навигация по России и СНГ. Более 60 400 камер РФ и РБ, обход платных дорог и рамок «Платон», база 27 600+ АЗС, Android Auto, моторежим и OBD-II. Честные разовые тарифы без автосписаний.">
+    <link rel="stylesheet" href="fleet-agent.css">
     <script>
         (function() {
-            var search = window.location.search.toLowerCase();
-            if (search.includes('success') || search.includes('error') || search.includes('fail') || search.includes('invid=') || search.includes('id=')) {
-                var urlParams = new URLSearchParams(window.location.search);
+            var urlParams = new URLSearchParams(window.location.search);
+            var hasGatewayParam =
+                urlParams.has('InvId') ||
+                urlParams.has('inv_id') ||
+                urlParams.has('OutSum') ||
+                urlParams.has('SignatureValue') ||
+                urlParams.get('status') === 'success' ||
+                urlParams.get('status') === 'failed' ||
+                urlParams.get('status') === 'fail';
+            if (hasGatewayParam) {
                 var orderId = urlParams.get('InvId') || urlParams.get('inv_id') || urlParams.get('id') || urlParams.get('order_id') || '';
-                var isError = search.includes('error') || search.includes('fail') || search.includes('status=failed');
+                var st = (urlParams.get('status') || '').toLowerCase();
+                var isError = st === 'failed' || st === 'fail' || urlParams.has('error');
                 var status = isError ? 'fail' : 'success';
-                var targetUrl = "speedcam://payment/return?gateway=robokassa&status=" + status + "&orderId=" + encodeURIComponent(orderId);
+                var explicitGateway = (urlParams.get('gateway') || urlParams.get('shp_gateway') || '').trim().toLowerCase();
+                var isRobokassaParams = urlParams.has('InvId') || urlParams.has('inv_id') || urlParams.has('OutSum') || urlParams.has('SignatureValue');
+                var gateway = explicitGateway || (isRobokassaParams ? 'robokassa' : '');
+                var returnParams = new URLSearchParams({ status: status });
+                if (gateway) returnParams.set('gateway', gateway);
+                if (orderId) returnParams.set('orderId', orderId);
+                var targetUrl = "speedcam://payment/return?" + returnParams.toString();
                 window.location.href = targetUrl;
             }
         })();
@@ -46,7 +61,7 @@
             overflow-x: hidden;
         }
         .container {
-            max-width: 1080px;
+            max-width: 1280px;
             margin: 0 auto;
             padding: 0 24px;
         }
@@ -212,7 +227,7 @@
         /* Features */
         .features {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 20px;
             margin-bottom: 70px;
         }
@@ -277,20 +292,22 @@
         }
         .pricing-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-            gap: 24px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
             margin-bottom: 40px;
+            align-items: stretch;
         }
         .price-card {
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: 20px;
-            padding: 34px 26px;
+            padding: 28px 20px 22px;
             position: relative;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             transition: all 0.25s ease;
+            min-width: 0;
         }
         .price-card:hover {
             border-color: #334155;
@@ -324,43 +341,48 @@
             color: #fff;
         }
         .price-card h3 {
-            font-size: 20px;
+            font-size: 19px;
             font-weight: 700;
             color: #fff;
             margin-bottom: 6px;
+            line-height: 1.25;
         }
         .price-subtitle {
             font-size: 13px;
             color: var(--text-muted);
-            min-height: 38px;
+            min-height: 40px;
+            line-height: 1.4;
         }
         .price-value {
-            font-size: 38px;
+            font-size: 31px;
             font-weight: 800;
             color: #fff;
-            margin: 18px 0 20px;
+            margin: 14px 0 18px;
             display: flex;
+            flex-wrap: wrap;
             align-items: baseline;
-            gap: 8px;
+            column-gap: 6px;
+            row-gap: 2px;
+            line-height: 1.15;
         }
         .price-value span {
-            font-size: 15px;
+            font-size: 13.5px;
             color: var(--text-muted);
-            font-weight: 400;
+            font-weight: 500;
         }
         .price-features {
             list-style: none;
-            margin-bottom: 28px;
+            margin-bottom: 22px;
             flex-grow: 1;
         }
         .price-features li {
-            font-size: 14px;
+            font-size: 13.5px;
             color: var(--text-secondary);
-            margin-bottom: 11px;
+            margin-bottom: 10px;
             display: flex;
             align-items: flex-start;
-            gap: 9px;
-            line-height: 1.45;
+            gap: 8px;
+            line-height: 1.42;
         }
         .price-features li::before {
             content: "✓";
@@ -373,10 +395,10 @@
         .card-action-btn {
             display: block;
             text-align: center;
-            padding: 13px;
+            padding: 12px 14px;
             border-radius: 12px;
             font-weight: 600;
-            font-size: 14px;
+            font-size: 13.5px;
             text-decoration: none;
             transition: all 0.2s;
         }
@@ -669,6 +691,10 @@
             color: #fff;
         }
 
+        @media (max-width: 1120px) {
+            .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+            .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
         @media (max-width: 768px) {
             .hero h1 { font-size: 32px; }
             .hero p { font-size: 16px; }
@@ -676,7 +702,11 @@
             .nav { flex-direction: column; align-items: flex-start; }
             .nav-links { width: 100%; justify-content: flex-start; }
             .legal-box { padding: 24px; }
+        }
+        @media (max-width: 640px) {
+            .container { padding: 0 16px; }
             .pricing-grid { grid-template-columns: 1fr; }
+            .features { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -692,7 +722,8 @@
                 <div class="nav-links">
                     <a href="#features" class="nav-link">Возможности</a>
                     <a href="#pricing" class="nav-link">Тарифы</a>
-                    <a href="#purchases" class="nav-link">Оплата и доставка</a>
+                    <a href="#fleet" class="nav-link">Автопарк</a>
+                    <a href="#purchases" class="nav-link">Оплата и условия</a>
                     <a href="terms.html" class="btn-terms-nav">📄 Оферта и пользовательское соглашение</a>
                 </div>
                 <div class="pay-tags-bar">
@@ -706,47 +737,62 @@
 
         <!-- Hero Section -->
         <section class="hero">
-            <div class="hero-badge">Версия 1.5.1 • Обновление 2026</div>
-            <h1>Умный радар-детектор и дорожная навигация</h1>
-            <p>Предупреждения в реальном времени о стационарных и мобильных камерах фиксации, полосах ОТ, контроле разметки, зонах средней скорости, засадах ДПС, рамках «Платон» и постах АВГК по всей России и СНГ.</p>
+            <div class="hero-badge">Версия 1.5.5 • Базы и офлайн-маршруты 2026</div>
+            <h1>Умный GPS радар-детектор и гибридная офлайн-навигация</h1>
+            <p>Точные предупреждения о 60&nbsp;400+ камерах РФ и РБ (и более 138&nbsp;000 по 5 макрорегионам мира), контроле «в спину», секциях средней скорости, нейрокамерах, рамках «Платон» и постах АВГК. Построение маршрутов онлайн и полностью офлайн с честным обходом платных дорог и «Платона», плюс база 27&nbsp;600+ АЗС.</p>
             <div class="hero-cta-group">
                 <a href="#pricing" class="btn-primary">Посмотреть тарифы и цены</a>
                 <a href="terms.html" class="btn-secondary">Оферта и пользовательское соглашение</a>
             </div>
-            <p style="font-size: 13.5px; color: #64748b; margin: 0 auto;">⚡ 8 дней бесплатного полнофункционального пробного периода сразу после установки</p>
+            <p style="font-size: 13.5px; color: #64748b; margin: 0 auto;">⚡ 8 дней бесплатного полнофункционального триала сразу после установки • Без рекламы, трекеров и автосписаний</p>
         </section>
 
         <!-- Features -->
         <section class="features" id="features">
             <div class="feature-card">
                 <span class="feature-icon">📡</span>
-                <h3>Точные базы камер + Нейрокамеры</h3>
-                <p>Ежедневные обновления базы более чем 78&nbsp;000 дорожных камер РФ и РБ (и свыше 150&nbsp;000 по СНГ, Европе и Азии): скорость, светофор, полоса ОТ, разметка, ремень безопасности, телефон и ОСАГО.</p>
+                <h3>60&nbsp;400+ камер РФ и РБ + Нейрокамеры</h3>
+                <p>Еженедельные обновления проверенных баз (свыше 138&nbsp;000 точек в 5 макрорегионах мира): скорость, 35 зон средней скорости (КСС), выстрел «в спину», каскады камер, светофор/стоп-линия, полоса ОТ, разметка, обочина, пешеходный переход, ремень, телефон, фары и ОСАГО.</p>
             </div>
             <div class="feature-card">
-                <span class="feature-icon">🗣️</span>
-                <h3>Живые голосовые пакеты и TTS</h3>
-                <p>Плавное штурманское произношение без долгих пауз (подробный и короткий режимы), регулировка темпа и 5 студийных голосовых пакетов (Елена, Оксана, Дмитрий, Ретро, Alex).</p>
+                <span class="feature-icon">🗺️</span>
+                <h3>Гибридная и офлайн-навигация</h3>
+                <p>Автомобильные маршруты по дорожному графу онлайн и 100% без интернета (облегчённые региональные пакеты <code>.rnav</code>). Поддерживается честный обход платных трасс и рамок «Платон» даже в полном офлайне с мгновенным перестроением на ходу.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">⛽</span>
+                <h3>27&nbsp;600+ АЗС с ценами офлайн</h3>
+                <p>Встроенный справочник проверенных заправок и электрозарядок по России, Беларуси, СНГ, Европе и Азии: фильтрация по брендам, видам топлива (АИ-92/95/98/100, ДТ, газ, ЭЗС) и ориентировочным ценам без доступа к сети.</p>
             </div>
             <div class="feature-card">
                 <span class="feature-icon">🚛</span>
                 <h3>Грузовой профиль (Платон и АВГК)</h3>
-                <p>Специализированный режим для коммерческого транспорта: оповещения о рамках взимания платы системы «Платон» и автоматических постах весогабаритного контроля.</p>
+                <p>Специализированный режим для грузовиков и коммерческого транспорта: заблаговременные оповещения о рамках взимания платы «Платон» и автоматических пунктах весогабаритного контроля (АВГК), а также маршрутизация в обход платных участков.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🗣️</span>
+                <h3>Умная озвучка TTS и антиспам в пробках</h3>
+                <p>Штурманское произношение через системный Android TTS (подробный и краткий режимы, темп 1.0x–1.4x), тоновые сигналы радар-детектора, настраиваемый нештрафуемый порог (+18/+19&nbsp;км/ч) и автоматическая тишина в пробках при скорости ниже 10&nbsp;км/ч.</p>
             </div>
             <div class="feature-card">
                 <span class="feature-icon">🚗</span>
-                <h3>HUD & Car Dashboard</h3>
-                <p>Проекция на лобовое стекло в ночное время (HUD), адаптация под автомагнитолы Android Auto, часы Wear OS и компактный плавающий оверлей поверх карт.</p>
+                <h3>Android Auto, ШГУ, Мото и Часы</h3>
+                <p>Полноценная работа на экранах Android Auto, широкоформатных магнитолах ШГУ (10–15") и AI Box, окно «Картинка в картинке» (PiP) поверх любого навигатора, дублирование на смарт-часы (Wear OS, Huawei, Garmin, Amazfit, Mi Band) и моторежим без обрезки фраз в гарнитурах Sena/Cardo.</p>
             </div>
             <div class="feature-card">
-                <span class="feature-icon">🛡️</span>
-                <h3>100% Офлайн, 0 трекеров, 152-ФЗ</h3>
-                <p>Все расчёты и базы работают локально на устройстве даже без сети. Нулевое количество рекламных трекеров, контроль подписи APK (SHA-256) и проверка чистоты сборок.</p>
+                <span class="feature-icon">🛰️</span>
+                <h3>Защита от РЭБ, OBD-II и Видеорегистраторы</h3>
+                <p>Инерциальная фильтрация спуфинга и скачков координат при глушении GPS. Поддержка сканеров OBD-II (ELM327 BLE), BLE-кнопок на руль для отметки засад в 1 клик, внешних BLE GPS-модулей и экспорт баз камер (<code>SpeedCam.txt</code>, <code>iGO CSV</code>, <code>GPX</code>) для видеорегистраторов.</p>
             </div>
             <div class="feature-card">
                 <span class="feature-icon">👥</span>
-                <h3>Краудсорсинг водителей</h3>
-                <p>Интерактивное подтверждение и опрос меток на дороге: засады ДПС, мобильные треноги и места ДТП, добавленные другими водителями в реальном времени.</p>
+                <h3>Живой краудсорсинг водителей</h3>
+                <p>Добавление и интерактивное голосование («Ещё там? Да / Нет») за мобильные треноги, экипажи ДПС, ДТП и дорожные работы в реальном времени с защитой от спама и автоматической очисткой неактуальных меток.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🛡️</span>
+                <h3>100% локальный GPS, 0 трекеров, 152-ФЗ</h3>
+                <p>Координаты автомобиля обрабатываются исключительно в оперативной памяти устройства и не передаются на сервер. Нулевое количество рекламных SDK, верификация подписи APK (SHA-256), серверы в РФ (ЦОД АО «Селектел») и открытые базы данных ODbL 1.0.</p>
             </div>
         </section>
 
@@ -764,15 +810,15 @@
                     <div>
                         <div class="card-badge green">Бесплатно</div>
                         <h3>Пробный период</h3>
-                        <p class="price-subtitle">Ознакомление со всеми возможностями</p>
+                        <p class="price-subtitle">Полная проверка всех функций на вашем авто</p>
                         <div class="price-value">0 ₽ <span>/ 8 дней</span></div>
                         <ul class="price-features">
-                            <li><strong>100% функций</strong> без ограничений</li>
-                            <li>Полная база камер России и СНГ</li>
-                            <li>Все голосовые пакеты дикторов</li>
-                            <li>Фоновый режим и плавающее окно</li>
-                            <li><strong>Без привязки банковской карты</strong></li>
-                            <li>Никаких скрытых условий</li>
+                            <li><strong>100% функций Pro</strong> без ограничений</li>
+                            <li>Базы камер, АЗС и офлайн-маршруты 5 макрорегионов</li>
+                            <li>Обход платных дорог и рамок «Платон»</li>
+                            <li>Android Auto, окно PiP, моторежим и часы</li>
+                            <li><strong>Без привязки карты</strong> и автосписаний</li>
+                            <li>Активируется сразу после установки</li>
                         </ul>
                     </div>
                     <a href="#purchases" class="card-action-btn outline">Активация при установке</a>
@@ -782,16 +828,16 @@
                 <div class="price-card">
                     <div>
                         <div class="card-badge blue">12 месяцев</div>
-                        <h3>Подписка на 1 год</h3>
-                        <p class="price-subtitle">Оптимальный доступ для активных водителей</p>
+                        <h3>Годовая лицензия</h3>
+                        <p class="price-subtitle">Разовый доступ на 365 дней без автопродления</p>
                         <div class="price-value">590 ₽ <span>/ год (~49 ₽/мес)</span></div>
                         <ul class="price-features">
                             <li><strong>365 дней</strong> полного Pro-доступа</li>
-                            <li>Ежедневные обновления базы камер и АЗС</li>
-                            <li>Грузовой профиль (Платон и АВГК)</li>
-                            <li>Голос TTS с выбором темпа и аудиопакеты</li>
-                            <li><strong>Разовый платёж</strong> — автосписаний нет</li>
-                            <li>Официальный электронный чек ФНС</li>
+                            <li>Еженедельные обновления камер, АЗС и графов дорог</li>
+                            <li>Офлайн-маршрутизатор, профиль «Платон» и АВГК</li>
+                            <li>OBD-II BLE, защита от РЭБ и экспорт для регистраторов</li>
+                            <li>Синхронизация и перенос по E-mail <strong>до 3 устройств</strong></li>
+                            <li><strong>Разовый платёж</strong> + официальный чек ФНС</li>
                         </ul>
                     </div>
                     <a href="#purchases" class="card-action-btn outline">Оформить в приложении</a>
@@ -802,15 +848,15 @@
                     <div class="card-badge gold">Выгода навсегда</div>
                     <div>
                         <h3>Бессрочный доступ</h3>
-                        <p class="price-subtitle">Единоразовый платёж на всю жизнь</p>
-                        <div class="price-value">1 690 ₽ <span>разово</span></div>
+                        <p class="price-subtitle">Один платёж навсегда — окупается менее чем за 3 года</p>
+                        <div class="price-value">1 690 ₽ <span>единоразово</span></div>
                         <ul class="price-features">
-                            <li><strong>Пожизненная лицензия Pro</strong></li>
-                            <li>Все будущие обновления базы и алгоритмов</li>
-                            <li>Доступ ко всем новым функциям навсегда</li>
-                            <li>Привязка к устройству и <strong>перенос</strong></li>
-                            <li>HUD-проекция на стекло и все пресеты</li>
-                            <li>Приоритетная персональная поддержка</li>
+                            <li><strong>Пожизненная лицензия Pro</strong> без продлений</li>
+                            <li>Все будущие обновления баз, карт и функций</li>
+                            <li>Офлайн-навигация с обходом платных трасс и «Платона»</li>
+                            <li>Привязка по E-mail <strong>до 3 устройств</strong> и отвязка слота</li>
+                            <li>Android Auto, ШГУ, PiP, OBD-II и экспорт баз</li>
+                            <li>Приоритетная поддержка и чек ФНС (422-ФЗ)</li>
                         </ul>
                     </div>
                     <a href="#purchases" class="card-action-btn primary">Купить навсегда в приложении</a>
@@ -818,18 +864,18 @@
 
                 <!-- Plan 4: Fleet -->
                 <div class="price-card">
-                    <div class="card-badge green">Для автопарков</div>
+                    <div class="card-badge green">Скидка до 35%</div>
                     <div>
-                        <h3>Автопарк (от 2 машин)</h3>
-                        <p class="price-subtitle">Единый ключ на 2–100+ машин без привязки к Google-аккаунту водителя</p>
+                        <h3>Автопарк (2–500 ТС)</h3>
+                        <p class="price-subtitle">Единый мастер-ключ для машин и ШГУ без Google-аккаунта</p>
                         <div class="price-value">от 384 ₽ <span>/ ТС в год • от 1 099 ₽ навсегда</span></div>
                         <ul class="price-features">
-                            <li><strong>2–4 машины: −15%</strong> (502 ₽/год или 1 437 ₽ навсегда)</li>
-                            <li><strong>5–19 машин: −25%</strong> (443 ₽/год или 1 268 ₽ навсегда)</li>
-                            <li><strong>20+ машин: −35%</strong> (384 ₽/год или 1 099 ₽ навсегда)</li>
-                            <li>Мастер-ключ <code>FLEET-XXXX-XXXX</code> (годовой или бессрочный)</li>
-                            <li>Онлайн-оплата через <strong>Robokassa</strong> (СБП, Карта, SberPay)</li>
-                            <li>Чек ФНС (422-ФЗ) на E-mail и освобождение слота в 1 клик</li>
+                            <li><strong>2–4 ТС: −15%</strong> (502 ₽/год • 1 437 ₽ навсегда)</li>
+                            <li><strong>5–19 ТС: −25%</strong> (443 ₽/год • 1 268 ₽ навсегда)</li>
+                            <li><strong>20+ ТС: −35%</strong> (384 ₽/год • 1 099 ₽ навсегда)</li>
+                            <li>Ключ <code>FLEET-XXXX-XXXX</code> на 1 год или навсегда</li>
+                            <li>Оплата через <strong>Robokassa</strong> (СБП, МИР, SberPay)</li>
+                            <li>Чек ФНС на E-mail и сброс слота водителя в 1 клик</li>
                         </ul>
                     </div>
                     <a href="#fleet" class="card-action-btn outline">Рассчитать и оплатить онлайн</a>
@@ -845,6 +891,14 @@
                 <p class="section-subtitle">Оформите общий мастер-ключ для водителей и ШГУ без личных аккаунтов Google, без ввода ФИО и ИНН. Оплата онлайн через Robokassa (СБП, карты МИР/Visa/Mastercard, SberPay) с мгновенной выдачей ключа и чеком ФНС (422-ФЗ).</p>
             </div>
 
+            <div class="sc-agent-bar" id="scFleetAgentBar">
+                <div class="sc-agent-pill">
+                    <span class="sc-agent-dot"></span>
+                    <span id="scAgentLabel">Радар-агент автопарка: готов проверить заказ и слоты</span>
+                </div>
+                <button type="button" class="sc-sound-toggle" id="scFleetSoundBtn" onclick="window.toggleFleetAgentSound && window.toggleFleetAgentSound()" aria-pressed="true">🔊 Звук вкл</button>
+            </div>
+
             <div class="fleet-grid">
                 <div class="fleet-panel">
                     <h3>🧮 Калькулятор и онлайн-заказ ключа</h3>
@@ -853,7 +907,7 @@
                         <button type="button" id="fleetPlanLifetimeBtn" onclick="setFleetPlan('LIFETIME')" style="flex:1; padding:10px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#94a3b8; font-weight:600; font-size:13px; cursor:pointer;">♾️ Навсегда (1 690 ₽ базово)</button>
                     </div>
                     <label class="fleet-label" for="fleetVehiclesSlider">Количество машин (ТС): <strong id="fleetVehiclesLabel" style="color:#60a5fa;">5</strong></label>
-                    <input type="range" id="fleetVehiclesSlider" min="2" max="100" value="5" style="width:100%; accent-color:#3b82f6;">
+                    <input type="range" id="fleetVehiclesSlider" min="2" max="500" value="5" style="width:100%; accent-color:#3b82f6;">
                     <input type="number" id="fleetVehiclesInput" class="fleet-input" min="2" max="500" value="5" style="margin-top:8px;" placeholder="От 2 до 500">
 
                     <div class="fleet-summary-box">
@@ -889,6 +943,8 @@
 
                     <label class="fleet-label" for="fleetLookupCode">Мастер-ключ автопарка</label>
                     <input type="text" id="fleetLookupCode" class="fleet-input" placeholder="FLEET-XXXX-XXXX" style="text-transform:uppercase;">
+                    <label class="fleet-label" for="fleetAdminCredential" style="margin-top:8px;">E-mail покупателя или Admin Token (для освобождения слотов)</label>
+                    <input type="text" id="fleetAdminCredential" class="fleet-input" placeholder="name@yandex.ru или токен из заказа">
                     <button type="button" class="fleet-submit-btn" style="background:#1e293b; border:1px solid #334155;" onclick="lookupFleetStatus()">Проверить занятые слоты</button>
 
                     <div id="fleetStatusResult" class="fleet-status-msg"></div>
@@ -908,8 +964,8 @@
             <div class="info-grid">
                 <div class="info-card">
                     <h4>💳 Способы оплаты</h4>
-                    <p>Оплата производится в защищённой платёжной форме внутри приложения. Поддерживаются:</p>
-                    <p>• <strong>СБП (Система быстрых платежей)</strong> — оплата в 1 клик через приложение вашего мобильного банка без ввода номера карты;<br>
+                    <p>Оплата производится в защищённой платёжной форме через <strong>Robokassa</strong> (и резервный шлюз <strong>ЮKassa</strong>) с подтверждением E-mail для отправки чека (152-ФЗ). Поддерживаются:</p>
+                    <p>• <strong>СБП (Система быстрых платежей)</strong> — оплата в 1 клик через приложение вашего мобильного банка;<br>
                     • <strong>Банковские карты МИР, Visa, Mastercard</strong> любых российских банков;<br>
                     • <strong>SberPay</strong> и интернет-банкинг.</p>
                 </div>
@@ -933,22 +989,22 @@
                 </div>
 
                 <div class="info-card">
-                    <h4>🔄 Перенос и восстановление лицензии</h4>
-                    <p>Ваша лицензия защищена уникальным криптографическим идентификатором и привязана к защищённому облаку.</p>
-                    <p>При смене телефона, сбросе настроек или переустановке приложения достаточно нажать кнопку <strong>«Восстановить покупку»</strong> в окне лицензии, указав email или номер заказа.</p>
+                    <h4>🔄 Перенос и до 3 устройств</h4>
+                    <p>На том же устройстве (после сброса или переустановки) нажмите кнопку <strong>«Восстановить покупку»</strong> в окне тарифов.</p>
+                    <p>Во вкладке <strong>«Аккаунт и ключи»</strong> привяжите <strong>E-mail</strong> через <strong>6-значный OTP-код</strong>: лицензия синхронизируется одновременно на <strong>до 3 устройств</strong> (смартфон, планшет, ШГУ), а старый слот можно отвязать в 1 клик.</p>
                 </div>
 
                 <div class="info-card">
-                    <h4>🛡️ Гарантия возврата средств (ст. 26.1 ЗОЗПП)</h4>
-                    <p>В соответствии со статьёй 26.1 Закона РФ «О защите прав потребителей» (дистанционный способ продажи), вы вправе отказаться от покупки в течение <strong>14 дней</strong> с даты платежа.</p>
-                    <p>При возникновении технических неполадок или несовместимости с моделью телефона средства возвращаются в полном объёме по обращению на email поддержки.</p>
+                    <h4>🛡️ Гарантия возврата (14 дней, ст. 1286 ГК РФ)</h4>
+                    <p>До оплаты вам предоставляется <strong>8 дней бесплатного триала</strong> со 100% функций. В течение <strong>14 календарных дней</strong> с даты платежа при неустранимой технической несовместимости, критических сбоях или дублировании списания оформляется возврат.</p>
+                    <p>Заявка подаётся <strong>прямо в приложении</strong> («Тарифы» или «О программе и право» → «Оформить возврат средств» с E-mail, ID платежа и согласием на диагностику по 152-ФЗ) либо на почту поддержки. Рассмотрение — до 10 календарных дней.</p>
                 </div>
             </div>
 
             <div class="highlight-notice">
                 <span>💡</span>
                 <div>
-                    <strong>Безопасность транзакций:</strong> Все платёжные операции обрабатываются по международному стандарту безопасности PCI DSS через сертифицированных платёжных партнёров (Платёжный шлюз Robokassa ООО «Бизнес Элемент» / ЮKassa ООО НКО «ЮМани»). Персональные платёжные данные покупателей не сохраняются на серверах приложения.
+                    <strong>Безопасность транзакций:</strong> Все платёжные операции обрабатываются по международному стандарту безопасности PCI DSS через сертифицированного российского платёжного партнёра <strong>Robokassa (ООО «Бизнес Элемент»)</strong> (резервный шлюз — <strong>ЮKassa / ООО НКО «ЮМани»</strong>) с автоматической выдачей чеков «Робочеки СМЗ» (4% НПД для физлиц). Платёжные реквизиты покупателей не сохраняются на серверах приложения.
                 </div>
             </div>
         </section>
@@ -958,8 +1014,9 @@
             <h3>Юридическая информация и реквизиты</h3>
             <p><strong>Лицензиар (Разработчик):</strong> Коробов Михаил Дмитриевич (Самозанятый гражданин РФ, плательщик налога на профессиональный доход по 422-ФЗ, освобождён от ККТ по п. 2.2 ст. 2 54-ФЗ).</p>
             <p><strong>ИНН:</strong> 041104590418</p>
+            <p><strong>Оператор персональных данных (152-ФЗ):</strong> Уведомление по ст. 22 152-ФЗ зарегистрировано в Управлении Роскомнадзора по Алтайскому краю и Республике Алтай (<code>вх. № 12341/22 от 23.11.2026</code>, код заявления <code>100513306</code>). Первичная запись и хранение данных граждан РФ (ч. 5 ст. 18 152-ФЗ) осуществляются на сервере в РФ (ЦОД АО «Селектел», <code>api.speedcampro.ru</code>).</p>
             <p><strong>Служба клиентской поддержки:</strong> <a href="mailto:michaeldkorobov@yandex.ru" style="color:#60a5fa; text-decoration:none;">michaeldkorobov@yandex.ru</a> (время ответа до 24 часов в рабочие дни).</p>
-            <p><strong>Назначение программы:</strong> Приложение SpeedCam Pro носит исключительно справочно-информационный характер, призвано повышать безопасность дорожного движения и не освобождает водителя от обязанности неукоснительного соблюдения Правил дорожного движения РФ (ПДД РФ) и требований дорожных знаков.</p>
+            <p><strong>Назначение программы и открытые данные:</strong> Приложение SpeedCam Pro не является радиотехническим антирадаром (ст. 13.3 КоАП РФ), носит исключительно справочно-информационный характер и не освобождает водителя от соблюдения ПДД РФ. Картографические базы, АЗС и дорожные графы сформированы на основе открытых данных <strong>© OpenStreetMap contributors (ODbL 1.0)</strong> и открытых госреестров (16-ФЗ, 257-ФЗ).</p>
 
             <div class="legal-links-row">
                 <a href="terms.html" class="btn-offer-main">📄 Оферта и пользовательское соглашение</a>
@@ -976,9 +1033,15 @@
             <p>© 2026 SpeedCam Pro. Все права защищены. Разработано в соответствии с законодательством Российской Федерации.</p>
         </footer>
     </div>
+    <script src="fleet-agent.js"></script>
     <script>
         (function() {
-            var API_BASE = 'https://api.speedcampro.ru';
+            var isLocalHost = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost';
+            var API_BASE = isLocalHost ? window.location.origin : 'https://api.speedcampro.ru';
+            var fleetAgent = window.SpeedCamFleetAgent ? window.SpeedCamFleetAgent.initOrderPage(API_BASE) : null;
+            window.toggleFleetAgentSound = function() {
+                if (fleetAgent) fleetAgent.toggleSound();
+            };
             var fleetPlanType = 'ANNUAL';
 
             function calcFleetPricing(count) {
@@ -1034,7 +1097,7 @@
                 });
                 numInput.addEventListener('input', function() {
                     var v = Math.max(2, Math.min(500, Number(numInput.value) || 2));
-                    slider.value = Math.min(100, v);
+                    slider.value = v;
                     renderFleetCalc(v);
                 });
                 renderFleetCalc(5);
@@ -1043,20 +1106,26 @@
             function showMsg(elId, text, isErr) {
                 var el = document.getElementById(elId);
                 el.className = 'fleet-status-msg ' + (isErr ? 'err' : 'ok');
-                el.innerHTML = text;
+                el.textContent = String(text || '');
+                return el;
             }
 
             window.submitFleetOrder = async function() {
                 var btn = document.getElementById('fleetOrderSubmitBtn');
-                var vehicles = Number(document.getElementById('fleetVehiclesInput').value || 5);
-                var email = (document.getElementById('fleetEmailInput').value || '').trim();
+                var rawVehicles = Number(document.getElementById('fleetVehiclesInput').value || 5);
+                var vehicles = Math.max(2, Math.min(500, Math.floor(rawVehicles)));
+                document.getElementById('fleetVehiclesInput').value = String(vehicles);
+                var emailEl = document.getElementById('fleetEmailInput');
+                var email = (emailEl.value || '').trim();
                 var consent = document.getElementById('fleetEmailConsent');
                 if (!email) {
                     showMsg('fleetOrderResult', 'Укажите E-mail для чека ФНС и доставки мастер-ключа.', true);
+                    if (fleetAgent) fleetAgent.highlightValidationError(emailEl, 'Укажите E-mail для чека ФНС');
                     return;
                 }
                 if (consent && !consent.checked) {
                     showMsg('fleetOrderResult', 'Подтвердите согласие на обработку E-mail по 152-ФЗ.', true);
+                    if (fleetAgent) fleetAgent.highlightValidationError(consent.parentElement || consent, 'Отметьте согласие 152-ФЗ');
                     return;
                 }
                 btn.disabled = true;
@@ -1075,23 +1144,60 @@
                     var data = await resp.json();
                     if (!resp.ok) {
                         showMsg('fleetOrderResult', data.error || ('Ошибка HTTP ' + resp.status), true);
+                        if (fleetAgent) fleetAgent.highlightValidationError(btn, 'Ошибка создания заказа');
                         return;
                     }
                     document.getElementById('fleetLookupCode').value = data.master_code || '';
-                    if (data.checkout_url) {
-                        showMsg(
-                            'fleetOrderResult',
-                            'Заказ <strong>' + data.order_id + '</strong> сформирован. Мастер-ключ <code>' + data.master_code +
-                            '</code> активируется сразу после оплаты в Robokassa и придёт на ваш E-mail.' +
-                            '<br><div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">' +
-                            '<a href="' + data.checkout_url + '" target="_blank" rel="noopener" style="display:inline-block; padding:9px 14px; border-radius:8px; background:#2563eb; color:#fff; font-weight:700; text-decoration:none;">Перейти к оплате в Robokassa &rarr;</a>' +
-                            '<button type="button" onclick="lookupFleetStatus()" style="padding:9px 14px; border-radius:8px; background:#1e293b; border:1px solid #475569; color:#e2e8f0; font-weight:600; cursor:pointer;">Проверить статус оплаты</button>' +
-                            '</div>',
-                            false
-                        );
-                        window.open(data.checkout_url, '_blank');
+                    var credInput = document.getElementById('fleetAdminCredential');
+                    if (credInput && data.admin_token) {
+                        credInput.value = data.admin_token;
+                        try { sessionStorage.setItem('sc_fleet_admin_' + data.master_code, data.admin_token); } catch (_) {}
+                    }
+                    var safeCheckoutUrl = '';
+                    try {
+                        var parsedUrl = new URL(data.checkout_url);
+                        if (parsedUrl.protocol === 'https:') safeCheckoutUrl = parsedUrl.toString();
+                    } catch (_) {}
+                    if (safeCheckoutUrl) {
+                        var msgEl = showMsg('fleetOrderResult', '', false);
+                        msgEl.appendChild(document.createTextNode('Заказ '));
+                        var orderStrong = document.createElement('strong');
+                        orderStrong.textContent = String(data.order_id || '');
+                        msgEl.appendChild(orderStrong);
+                        msgEl.appendChild(document.createTextNode(' сформирован. Мастер-ключ '));
+                        var codeEl = document.createElement('code');
+                        codeEl.textContent = String(data.master_code || '');
+                        msgEl.appendChild(codeEl);
+                        msgEl.appendChild(document.createTextNode(' активируется сразу после оплаты в Robokassa и придёт на ваш E-mail.'));
+
+                        var actionsDiv = document.createElement('div');
+                        actionsDiv.style.cssText = 'display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;';
+                        var payLink = document.createElement('a');
+                        payLink.href = safeCheckoutUrl;
+                        payLink.target = '_blank';
+                        payLink.rel = 'noopener noreferrer';
+                        payLink.style.cssText = 'display:inline-block; padding:9px 14px; border-radius:8px; background:#2563eb; color:#fff; font-weight:700; text-decoration:none;';
+                        payLink.textContent = 'Перейти к оплате в Robokassa \u2192';
+                        var checkBtn = document.createElement('button');
+                        checkBtn.type = 'button';
+                        checkBtn.style.cssText = 'padding:9px 14px; border-radius:8px; background:#1e293b; border:1px solid #475569; color:#e2e8f0; font-weight:600; cursor:pointer;';
+                        checkBtn.textContent = 'Проверить статус оплаты';
+                        checkBtn.onclick = function() { window.lookupFleetStatus(); };
+                        actionsDiv.appendChild(payLink);
+                        actionsDiv.appendChild(checkBtn);
+                        msgEl.appendChild(actionsDiv);
+
+                        if (fleetAgent) {
+                            fleetAgent.onOrderCreated(data, msgEl, function() {
+                                window.lookupFleetStatus();
+                            });
+                        }
+                        if (!isLocalHost) {
+                            window.open(safeCheckoutUrl, '_blank', 'noopener');
+                        }
                     } else {
                         showMsg('fleetOrderResult', data.error || 'Не удалось получить ссылку на оплату Robokassa.', true);
+                        if (fleetAgent) fleetAgent.highlightValidationError(btn, 'Нет ссылки Robokassa');
                     }
                 } catch (e) {
                     showMsg('fleetOrderResult', 'Ошибка сети: ' + e.message, true);
@@ -1102,46 +1208,89 @@
             };
 
             window.lookupFleetStatus = async function() {
-                var code = (document.getElementById('fleetLookupCode').value || '').trim().toUpperCase();
+                var codeEl = document.getElementById('fleetLookupCode');
+                var code = (codeEl.value || '').trim().toUpperCase();
                 var listEl = document.getElementById('fleetSlotsList');
-                listEl.innerHTML = '';
+                var statusBoxEl = document.getElementById('fleetStatusResult');
+                listEl.textContent = '';
                 if (!code) {
                     showMsg('fleetStatusResult', 'Введите код формата FLEET-XXXX-XXXX.', true);
+                    if (fleetAgent) fleetAgent.onLookupStatus(codeEl, null, 'Введите код FLEET-XXXX-XXXX');
                     return;
+                }
+                var credEl = document.getElementById('fleetAdminCredential');
+                if (credEl && !credEl.value.trim()) {
+                    try {
+                        var savedTok = sessionStorage.getItem('sc_fleet_admin_' + code);
+                        if (savedTok) credEl.value = savedTok;
+                    } catch (_) {}
                 }
                 try {
                     var resp = await fetch(API_BASE + '/api/fleet/status?code=' + encodeURIComponent(code));
                     var data = await resp.json();
                     if (!resp.ok) {
                         showMsg('fleetStatusResult', data.error || ('Ошибка HTTP ' + resp.status), true);
+                        if (fleetAgent) fleetAgent.onLookupStatus(codeEl, null, data.error || 'Код не найден');
                         return;
                     }
                     var planLabel = data.plan_type === 'LIFETIME' ? 'Навсегда' : '1 год';
-                    showMsg(
-                        'fleetStatusResult',
-                        'Статус: <strong>' + data.status + '</strong> (' + planLabel + ') • Занято мест: <strong>' +
-                        data.seats_used_count + ' из ' + data.seats_total + '</strong>',
-                        false
-                    );
+                    var stMsgEl = showMsg('fleetStatusResult', '', false);
+                    stMsgEl.appendChild(document.createTextNode('Статус: '));
+                    var stStrong = document.createElement('strong');
+                    stStrong.textContent = String(data.status || '');
+                    stMsgEl.appendChild(stStrong);
+                    stMsgEl.appendChild(document.createTextNode(' (' + planLabel + ') • Занято мест: '));
+                    var seatsStrong = document.createElement('strong');
+                    seatsStrong.textContent = String(data.seats_used_count) + ' из ' + String(data.seats_total);
+                    stMsgEl.appendChild(seatsStrong);
+
+                    if (fleetAgent) fleetAgent.onLookupStatus(statusBoxEl, data, null);
                     (data.seats || []).forEach(function(seat) {
                         var row = document.createElement('div');
                         row.className = 'fleet-slot-row';
-                        row.innerHTML =
-                            '<div><strong style="color:#fff;">' + (seat.label || 'ТС') + '</strong><br>' +
-                            '<span style="color:#94a3b8; font-size:12px;">' + seat.device_short + '</span></div>';
+                        var infoDiv = document.createElement('div');
+                        var labelStrong = document.createElement('strong');
+                        labelStrong.style.color = '#fff';
+                        labelStrong.textContent = String(seat.label || 'ТС');
+                        var shortSpan = document.createElement('span');
+                        shortSpan.style.cssText = 'color:#94a3b8; font-size:12px;';
+                        shortSpan.textContent = String(seat.device_short || '');
+                        infoDiv.appendChild(labelStrong);
+                        infoDiv.appendChild(document.createElement('br'));
+                        infoDiv.appendChild(shortSpan);
+                        row.appendChild(infoDiv);
+
                         var relBtn = document.createElement('button');
                         relBtn.type = 'button';
                         relBtn.className = 'fleet-release-btn';
                         relBtn.textContent = 'Освободить слот';
                         relBtn.onclick = async function() {
+                            var cred = credEl ? credEl.value.trim() : '';
+                            if (!cred) {
+                                showMsg('fleetStatusResult', 'Укажите E-mail покупателя или Admin Token выше для освобождения слота.', true);
+                                return;
+                            }
                             relBtn.disabled = true;
-                            var r2 = await fetch(API_BASE + '/api/fleet/release-slot', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ master_code: code, device_id_hash: seat.device_id_hash })
-                            });
-                            if (r2.ok) window.lookupFleetStatus();
-                            else relBtn.disabled = false;
+                            try {
+                                var payload = { master_code: code, slot_id: seat.slot_id };
+                                if (cred.indexOf('@') !== -1) payload.contact_email = cred;
+                                else payload.admin_token = cred;
+                                var r2 = await fetch(API_BASE + '/api/fleet/release-slot', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(payload)
+                                });
+                                if (r2.ok) {
+                                    window.lookupFleetStatus();
+                                } else {
+                                    var errJson = await r2.json().catch(function() { return {}; });
+                                    showMsg('fleetStatusResult', errJson.error || ('Ошибка освобождения слота: HTTP ' + r2.status), true);
+                                    relBtn.disabled = false;
+                                }
+                            } catch (err) {
+                                showMsg('fleetStatusResult', 'Ошибка сети: ' + err.message, true);
+                                relBtn.disabled = false;
+                            }
                         };
                         row.appendChild(relBtn);
                         listEl.appendChild(row);

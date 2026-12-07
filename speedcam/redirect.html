@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Обработка платежа — SpeedCamPro</title>
+    <title>Обработка платежа — SpeedCam Pro</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -58,29 +58,34 @@
     </style>
     <script>
         window.onload = function() {
-            // Анализ параметров ответа от Robokassa (?OutSum=...&InvId=...&SignatureValue=...)
-            const search = window.location.search.toLowerCase();
+            // Анализ параметров ответа от платёжного шлюза (Robokassa / ЮKassa)
             const urlParams = new URLSearchParams(window.location.search);
             const orderId = urlParams.get('InvId') || urlParams.get('inv_id') || urlParams.get('id') || urlParams.get('order_id') || '';
-            
-            // Проверка успешности: наличие 'success' или 'invid' либо отсутствие 'error' / 'fail'
-            const isError = search.includes('error') || search.includes('fail') || search.includes('status=failed');
-            const isSuccess = !isError && (search.includes('success') || search.includes('status=success') || search.includes('invid=') || search.includes('id='));
+            const statusParam = (urlParams.get('status') || '').toLowerCase();
+            const explicitGateway = (urlParams.get('gateway') || urlParams.get('shp_gateway') || '').trim().toLowerCase();
+            const isRobokassaParams = urlParams.has('InvId') || urlParams.has('inv_id') || urlParams.has('OutSum') || urlParams.has('SignatureValue');
+            const gateway = explicitGateway || (isRobokassaParams ? 'robokassa' : '');
+
+            const isError = statusParam === 'failed' || statusParam === 'fail' || urlParams.has('error');
+            const isSuccess = !isError && (statusParam === 'success' || urlParams.has('InvId') || urlParams.has('inv_id') || urlParams.has('OutSum') || urlParams.has('id'));
 
             const iconEl = document.getElementById('status-icon');
             const titleEl = document.getElementById('status-title');
             const descEl = document.getElementById('status-desc');
             const btnEl = document.getElementById('return-btn');
 
+            const returnParams = new URLSearchParams({ status: isSuccess ? 'success' : 'fail' });
+            if (gateway) returnParams.set('gateway', gateway);
+            if (orderId) returnParams.set('orderId', orderId);
+            const targetUrl = 'speedcam://payment/return?' + returnParams.toString();
+
             if (isSuccess) {
                 iconEl.innerText = '✓';
                 iconEl.style.color = '#10b981';
                 titleEl.innerText = 'Оплата успешно завершена!';
-                descEl.innerText = 'Лицензия активирована. Происходит автоматический возврат в приложение SpeedCamPro...';
-                
-                const targetUrl = "speedcam://payment/return?gateway=robokassa&status=success&orderId=" + encodeURIComponent(orderId);
+                descEl.innerText = 'Лицензия активирована. Происходит автоматический возврат в приложение SpeedCam Pro...';
                 btnEl.href = targetUrl;
-                
+
                 setTimeout(function() {
                     window.location.href = targetUrl;
                 }, 500);
@@ -90,10 +95,8 @@
                 titleEl.innerText = 'Оплата не завершена';
                 descEl.innerText = 'Операция была отменена или отклонена банком. Возвращаемся в приложение...';
                 btnEl.style.background = '#334155';
-                
-                const targetUrl = "speedcam://payment/return?gateway=robokassa&status=fail&orderId=" + encodeURIComponent(orderId);
                 btnEl.href = targetUrl;
-                
+
                 setTimeout(function() {
                     window.location.href = targetUrl;
                 }, 1000);
@@ -106,7 +109,7 @@
         <div class="icon" id="status-icon">⏳</div>
         <h2 id="status-title">Проверка статуса оплаты...</h2>
         <p id="status-desc">Связываемся с банком для подтверждения операции...</p>
-        <a class="btn" id="return-btn" href="speedcam://payment/return?gateway=robokassa">Вернуться в SpeedCamPro</a>
+        <a class="btn" id="return-btn" href="speedcam://payment/return">Вернуться в SpeedCam Pro</a>
         <div class="small-note">Если приложение не открылось автоматически, нажмите кнопку выше.</div>
     </div>
 </body>

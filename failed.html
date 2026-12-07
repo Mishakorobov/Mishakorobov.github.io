@@ -56,7 +56,13 @@
         window.onload = function() {
             const urlParams = new URLSearchParams(window.location.search);
             const orderId = urlParams.get('InvId') || urlParams.get('inv_id') || urlParams.get('id') || urlParams.get('order_id') || '';
-            const appUrl = "speedcam://payment/return?gateway=robokassa&status=fail&orderId=" + encodeURIComponent(orderId);
+            const explicitGateway = (urlParams.get('gateway') || urlParams.get('shp_gateway') || '').trim().toLowerCase();
+            const isRobokassaParams = urlParams.has('InvId') || urlParams.has('inv_id') || urlParams.has('OutSum') || urlParams.has('SignatureValue');
+            const gateway = explicitGateway || (isRobokassaParams ? 'robokassa' : '');
+            const returnParams = new URLSearchParams({ status: 'fail' });
+            if (gateway) returnParams.set('gateway', gateway);
+            if (orderId) returnParams.set('orderId', orderId);
+            const appUrl = 'speedcam://payment/return?' + returnParams.toString();
             const returnBtn = document.getElementById('returnBtn');
             if (returnBtn) returnBtn.href = appUrl;
             setTimeout(function() {
@@ -70,7 +76,7 @@
         <div class="icon">✕</div>
         <h2>Оплата не завершена</h2>
         <p>Операция была отменена или отклонена банком. Средства не списаны. Вы можете повторить попытку в приложении.</p>
-        <a class="btn" id="returnBtn" href="speedcam://payment/return?gateway=robokassa&status=fail">Вернуться в SpeedCam Pro</a>
+        <a class="btn" id="returnBtn" href="speedcam://payment/return?status=fail">Вернуться в SpeedCam Pro</a>
     </div>
 </body>
 </html>

@@ -101,7 +101,7 @@
                 }
                 if (noteEl) {
                     noteEl.classList.add('sc-fleet-reveal', 'sc-slot-hidden');
-                    noteEl.textContent = 'Скопируйте мастер-ключ и введите его в приложении SpeedCam Pro -> Тарифы -> «Есть промокод / ключ автопарка».';
+                    noteEl.textContent = 'Скопируйте мастер-ключ и введите его в приложении SpeedCam Pro -> Тарифы -> «У меня есть промокод или ключ».';
                 }
 
                 window._scSuccessAgent = window.SpeedCamFleetAgent
@@ -114,7 +114,13 @@
                 return;
             }
 
-            const appUrl = "speedcam://payment/return?gateway=robokassa&status=success&orderId=" + encodeURIComponent(orderId);
+            const explicitGateway = (urlParams.get('gateway') || urlParams.get('shp_gateway') || '').trim().toLowerCase();
+            const isRobokassaParams = urlParams.has('InvId') || urlParams.has('inv_id') || urlParams.has('OutSum') || urlParams.has('SignatureValue');
+            const gateway = explicitGateway || (isRobokassaParams ? 'robokassa' : '');
+            const returnParams = new URLSearchParams({ status: 'success' });
+            if (gateway) returnParams.set('gateway', gateway);
+            if (orderId) returnParams.set('orderId', orderId);
+            const appUrl = 'speedcam://payment/return?' + returnParams.toString();
             if (returnBtn) returnBtn.href = appUrl;
 
             setTimeout(function() {
@@ -163,7 +169,7 @@
             </div>
         </div>
 
-        <a class="btn" id="returnBtn" href="speedcam://payment/return?gateway=robokassa&status=success">Вернуться в SpeedCam Pro</a>
+        <a class="btn" id="returnBtn" href="speedcam://payment/return?status=success">Вернуться в SpeedCam Pro</a>
         <div class="small-note" id="successNote">Если приложение не открылось автоматически, нажмите кнопку выше.</div>
     </div>
 </body>

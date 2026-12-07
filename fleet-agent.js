@@ -1486,9 +1486,21 @@
                 }
                 if (pollAttempts < 30) {
                     setTimeout(stepPoll, 2000);
-                } else if (descEl) {
-                    descEl.textContent =
-                        'Оплата принята. Если статус обновляется дольше обычного, перейдите в раздел управления слотами.';
+                } else {
+                    sound.humOff();
+                    stage.clearScan();
+                    ringActive = false;
+                    stage.idle = false;
+                    if (descEl) {
+                        descEl.textContent =
+                            'Оплата принята. Если статус обновляется дольше обычного, перейдите в раздел управления слотами.';
+                    }
+                    if (returnBtn) {
+                        returnBtn.href = fleetCode
+                            ? 'index.html?fleet_code=' + encodeURIComponent(fleetCode) + '#fleet'
+                            : 'index.html#fleet';
+                        returnBtn.classList.remove('sc-slot-hidden');
+                    }
                 }
             });
         }
